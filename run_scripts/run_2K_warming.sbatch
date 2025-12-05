@@ -1,0 +1,66 @@
+#!/bin/bash
+#SBATCH --job-name=ngcm_2K
+#SBATCH --partition=general
+#SBATCH --nodelist=g002,g003,g004,g005,j001-ds,j002-ds,j003-ds,l001,i001-ds
+#SBATCH --nodes=1
+#SBATCH --chdir=/stage/risigroup/qingqi/NeuralGCM
+#SBATCH --time=12:00:00
+#SBATCH --cpus-per-task=32
+#SBATCH --mem=128G
+#SBATCH --gres=gpu:2
+#SBATCH --output=/stage/risigroup/qingqi/NeuralGCM/slurm_logs/ngcm_2K_%j.out
+#SBATCH --error=/stage/risigroup/qingqi/NeuralGCM/slurm_logs/ngcm_2K_%j.err
+
+
+source /home/qingqi/miniconda3/bin/activate neuralgcm
+
+# Resource notes:
+# - Using 2 GPUs (proven to work on this cluster)
+# - Adjust --gres=gpu:N if more GPUs available
+# - Memory: 128GB for safety
+
+set -euo pipefail
+
+echo "=========================================="
+echo "NeuralGCM 2K Warming"
+echo "Job ID: $SLURM_JOB_ID"
+echo "Node: $(hostname)"
+echo "GPUs allocated: $SLURM_GPUS_ON_NODE"
+echo "Started: $(date)"
+echo "=========================================="
+echo ""
+
+echo "Conda environment activated: $CONDA_DEFAULT_ENV"
+which python
+python --version
+echo ""
+
+# Navigate to working directory
+cd /stage/risigroup/qingqi/NeuralGCM
+echo "Working directory: $(pwd)"
+echo ""
+
+# Create output directory
+mkdir -p output_fixed
+echo "Output directory: output_fixed/"
+echo ""
+
+# Run 2K warming scenario
+echo "=== Running 2K Warming ==="
+python run_neuralgcm_simple.py \
+    --model v1_precip/stochastic_precip_2_8_deg.pkl \
+    --years 20 \
+    --start-year 2001 \
+    --fix-surface-pressure \
+    --warming 2.0 \
+    --output output_fixed/neuralgcm_2K_warming.zarr \
+    --save-freq-days 1 \
+    --chunk-days 90 \
+    --dt-hours 6 \
+    --seed 42
+
+echo ""
+echo "=========================================="
+echo "2K warming scenario completed: $(date)"
+echo "=========================================="
+

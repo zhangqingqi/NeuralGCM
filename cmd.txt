@@ -1,0 +1,7 @@
+srun -p general --time=12:00:00 \
+  --nodelist=g002,g003,g004,g005,j001-ds,j002-ds,j003-ds,l001,i001-ds \
+  --nodes=1 \
+  --gres=gpu:1 \
+  --cpus-per-task=16 \
+  --mem=128G \
+  --pty bash
